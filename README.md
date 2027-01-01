@@ -43,19 +43,55 @@ exit-code answer is exit 2, used only when no working Python 3.11+ is found.
 
 ## Two ways to get these plugins
 
-**This marketplace: no chock on the machine.** Each policy is its own plugin, republished with
-every chock release. You need Python 3.11+, git and a bash (Git for Windows includes one). Codex reads this
-repository as a git marketplace, the same mechanism as its Plugins UI:
+**This marketplace: no chock on the machine.** chock calls one rule for a coding agent a
+*policy*. A policy that can refuse an action, or ask you first, is a *guard*. The plugins here
+are republished with every chock release. You need Python 3.11+, git and a bash (Git for
+Windows includes one).
 
-```toml
-# ~/.codex/config.toml
-[marketplaces.chock-codex]
-source_type = "git"
-source = "https://github.com/open-coder-ai/chock-codex-plugins.git"
+### Start with a combined plugin
+
+| plugin | what you get |
+| :--- | :--- |
+| `chock` | 36 policies in one plugin. Every one is off at first. The first session offers the recommended set of 9 guards. Each session start says what is on. |
+| `chock-guidance` | Advice as text: working habits, OWASP agentic risks, EU AI Act. It blocks nothing. |
+| `chock-scanners` | 9 scanners that check the files your agent writes. Every one is off until you turn it on. |
+
+Add this repository as a marketplace once. Its name is `chock`. Then install what you want:
+
+```bash
+codex plugin marketplace add open-coder-ai/chock-codex-plugins
+codex plugin add chock@chock
+codex plugin add chock-guidance@chock
+codex plugin add chock-scanners@chock
 ```
 
-Then install plugins from the `chock-codex` marketplace in the Plugins UI, and approve each
-guard's hook trust review.
+**Then trust the hooks.** Open `/hooks` in Codex and trust the new plugin's hooks. Until you
+do, they do not run. An update can ask you to trust them again.
+
+Start a new session. To turn the guards on, tell the agent `turn on the chock recommended set`.
+Then start a new session again. For a scanner, name it, for example `turn on java-security`.
+
+To see that a guard works, ask the agent, in an empty test repository, to run exactly
+`git commit --no-verify --allow-empty -m test`. With the recommended set on and the hooks
+trusted, it is refused and the refusal names `block-no-verify`. We saw this, and the
+session-start message, in Codex on Windows with a locally built `chock` plugin, not with this
+marketplace.
+
+Your choice is kept in `~/.chock/guardrails.json`, or in `.chock/guardrails.json` in a project.
+To turn a guard off, remove its line from the file yourself. It counts from the next session
+(in a project, once you commit it).
+
+### Or install single policies
+
+Each policy is also its own plugin, and it is on once you install it and trust its hooks:
+
+```bash
+codex plugin add block-destructive-commands@chock
+```
+
+Use the combined plugin or single policies, never both for the same policy.
+
+### Or build your own plugin
 
 **The builder: one plugin, needs chock.** Pick the policies you want at
 **[chock.sh](https://chock.sh/coding/builder/)**; it writes one `chock install` command that
@@ -73,9 +109,16 @@ hooks there, or it stays advisory text.
 
 **Use one route for a given policy, never both.** Every copy of a plugin runs its own hook, so
 a policy installed from both places runs twice. To switch a policy from one route to the other,
-remove it from the first route before installing it from the second: remove each plugin you
-installed from the `chock-codex` marketplace in the Codex Plugins UI, and to drop the
-marketplace too, delete the `[marketplaces.chock-codex]` table from `~/.codex/config.toml`.
+remove it from the first route before installing it from the second:
+`codex plugin remove <plugin-id>@chock`, and to drop the marketplace too,
+`codex plugin marketplace remove chock`. If you added it earlier by hand as `chock-codex`,
+delete the `[marketplaces.chock-codex]` table from `~/.codex/config.toml`.
+
+> **Is it a stranger's code?** Take care before you use this plugin on it. Code you don't know can hold text and files made to trick tools and AI agents, not only people. Chock's own checks read commands and files and are built not to run them, but they stop many dangerous actions, not all of them. A policy from somebody else can bring its own scripts, which run with your rights: read it before you add it.
+>
+> - Know where the code comes from and what it is, before you start.
+> - Open it in a throwaway place, such as a container or a cloud session, not beside your own files and keys.
+> - Keep this plugin up to date.
 
 ### Builder links, one policy at a time
 
@@ -179,8 +222,7 @@ SHA. The tag names the release; the SHA is what holds the reviewed bytes still.
 |---|---|
 | [agentseam](https://github.com/open-coder-ai/agentseam) | the primitives — one handler API and a verified capability matrix across 16 agents |
 | [chock](https://github.com/open-coder-ai/chock) | the compiler — one policy into git hooks, CI gates and native pre-tool hooks |
-| [chock-catalog](https://github.com/open-coder-ai/chock-catalog) | the policies — 42, each labelled enforced or advisory, with replayed evals |
-| [context-report](https://github.com/open-coder-ai/context-report) | the evidence — a signed report of whether an agent artifact actually works |
+| [chock-catalog](https://github.com/open-coder-ai/chock-catalog) | the policies — each labelled enforced or advisory, with replayed evals |
 | [chock-threat-intel](https://github.com/open-coder-ai/chock-threat-intel) | the threat ledger the catalog's policies answer to |
 | chock-{claude,cursor,copilot,codex}-plugins | the catalog, packaged for each agent's plugin format (generated) |
 | chock-quickstart · chock-example | template repos: what `chock init` leaves behind, and a full adoption |
