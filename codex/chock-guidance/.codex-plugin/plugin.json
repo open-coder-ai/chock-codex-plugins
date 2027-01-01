@@ -1,0 +1,23 @@
+{
+  "name": "chock-guidance",
+  "version": "1.5.0+88e4bcdad1f3",
+  "description": "Chock's advice policies in one plugin: they advise and do not block.",
+  "author": {
+    "name": "chock-core"
+  },
+  "homepage": "https://chock.sh",
+  "repository": "https://github.com/open-coder-ai/chock-catalog",
+  "license": "Apache-2.0",
+  "keywords": [
+    "chock",
+    "policy-as-code",
+    "bundle",
+    "advise"
+  ],
+  "interface": {
+    "displayName": "chock-guidance",
+    "shortDescription": "Chock's advice policies in one plugin: they advise and do not block.",
+    "composerIcon": "./assets/icon.svg"
+  },
+  "skills": "./skills"
+}

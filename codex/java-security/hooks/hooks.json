@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "git -c 'alias.chock-sh=!set -f; IFS=; test -f $1 || { echo chock: the plugin launcher is missing, so this call cannot be checked. Refusing. >&2; exit 2; }; sh' chock-sh \"${PLUGIN_ROOT}/scripts/launch.sh\" \"${PLUGIN_ROOT}/scripts/codex_cli.py\" --multi \"${PLUGIN_ROOT}/scripts/chock_index/PreToolUse-41bde8a0.json\" --index-sha256 4c3ac4f62658dc608d3df10de7d882c69fda8e71f0c66986ba71d6794715e430 --root \"${PLUGIN_ROOT}\"",
+            "command": "git -c 'alias.chock-sh=!set -f; IFS=; test -f $1 || { echo chock: the plugin launcher is missing, so this call cannot be checked. Refusing. >&2; exit 2; }; sh' chock-sh \"${PLUGIN_ROOT}/scripts/launch.sh\" \"${PLUGIN_ROOT}/scripts/codex_cli.py\" --multi \"${PLUGIN_ROOT}/scripts/chock_index/PreToolUse-41bde8a0.json\" --index-sha256 eb2ccbd0baccd942dc59b90a20f930cc9cd2aa9decef432a46616e25c07d84d7 --root \"${PLUGIN_ROOT}\"",
             "timeout": 45
           }
         ]
@@ -26,7 +26,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "git -c 'alias.chock-sh=!set -f; IFS=; test -f $1 || { echo chock: the plugin launcher is missing, so this call cannot be checked. Refusing. >&2; exit 2; }; sh' chock-sh \"${PLUGIN_ROOT}/scripts/launch.sh\" \"${PLUGIN_ROOT}/scripts/codex_cli.py\" --multi \"${PLUGIN_ROOT}/scripts/chock_index/Stop-185f9750.json\" --index-sha256 07d0c5cec9c1b32fdde7fde6808fd7b66647a6605148347c8806363b716be73d --root \"${PLUGIN_ROOT}\"",
+            "command": "git -c 'alias.chock-sh=!set -f; IFS=; test -f $1 || { echo chock: the plugin launcher is missing, so this call cannot be checked. Refusing. >&2; exit 2; }; sh' chock-sh \"${PLUGIN_ROOT}/scripts/launch.sh\" \"${PLUGIN_ROOT}/scripts/codex_cli.py\" --multi \"${PLUGIN_ROOT}/scripts/chock_index/Stop-185f9750.json\" --index-sha256 0928b8024df17b0dc5c64d55a56ccccf6e1ec029daf8a5b597687bc901d8816c --root \"${PLUGIN_ROOT}\"",
             "timeout": 45
           }
         ]
