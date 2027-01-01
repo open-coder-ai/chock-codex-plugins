@@ -23,14 +23,12 @@ An agent you're running can already touch your shell, your git history, and your
 You want it to move fast without being the reason a stray `helm uninstall` actually happens.
 Telling it to be careful in a prompt is not a guarantee; a plugin that can refuse the command
 is closer to one — a matched destructive command is denied before it runs, witnessed on a
-real Codex Desktop install (Windows, 2026-08-24). Gate policies work differently here: Codex
-records no file-writing tool vocabulary, so they cannot judge the write itself and are wired at
-`Stop` instead, re-reading what the turn left on disk.
+real Codex Desktop install (Windows, 2026-08-24). Gate policies check a file write when Codex
+makes it (`PreToolUse` on `apply_patch`), and again at `Stop`, re-reading what the turn left
+on disk.
 
-**Codex makes you approve this first.** Codex installs every hook UNTRUSTED. Until you open a
-plugin's page and approve its hook ("needs review before it can run" → Trust), the plugin is
-advisory text only — the trust is bound to a hash of the hook command, so an update silently
-voids it. A hook that cannot run at all (missing `python3`, timeout) fails **open**: Codex allows it. A
+**When a hook cannot decide.** A hook that cannot run at all (missing `python3`, timeout)
+fails **open**: Codex allows it. A
 guard that runs and crashes is a **deny** here, because Codex rejects the confirmation prompt
 other clients show, and a gate that cannot reach a decision refuses rather than allowing
 something it never judged.
@@ -65,11 +63,13 @@ codex plugin add chock-guidance@chock
 codex plugin add chock-scanners@chock
 ```
 
-**Then trust the hooks.** Open `/hooks` in Codex and trust the new plugin's hooks. Until you
-do, they do not run. An update can ask you to trust them again.
+**Then trust the hooks.** Codex installs every hook untrusted. Open `/hooks` and trust the
+new plugin's hooks. Until you do, they do not run, and the plugin is advice text only. The
+trust is tied to the hook command, so an update can ask you again. This is true for every
+plugin here, and for the builder's plugin.
 
 Start a new session. To turn the guards on, tell the agent `turn on the chock recommended set`.
-Then start a new session again. For a scanner, name it, for example `turn on java-security`.
+They count at once. For a scanner, name it, for example `turn on java-security`.
 
 To see that a guard works, ask the agent, in an empty test repository, to run exactly
 `git commit --no-verify --allow-empty -m test`. With the recommended set on and the hooks
@@ -78,8 +78,9 @@ session-start message, in Codex on Windows with a locally built `chock` plugin, 
 marketplace.
 
 Your choice is kept in `~/.chock/guardrails.json`, or in `.chock/guardrails.json` in a project.
-To turn a guard off, remove its line from the file yourself. It counts from the next session
-(in a project, once you commit it).
+To turn a guard off, change its `on` to `off` in that file yourself. If the other file (yours
+or the project's) says `on`, it stays on, so change it there too. It counts from the next
+session (in a project, once you commit it).
 
 ### Or install single policies
 
@@ -88,8 +89,6 @@ Each policy is also its own plugin, and it is on once you install it and trust i
 ```bash
 codex plugin add block-destructive-commands@chock
 ```
-
-Use the combined plugin or single policies, never both for the same policy.
 
 ### Or build your own plugin
 
@@ -104,15 +103,16 @@ pip install chock
 chock install --selection <code> --client codex --apply
 ```
 
-Codex runs a plugin's hooks only after you trust them in `/hooks`; approve the new plugin's
-hooks there, or it stays advisory text.
+**Use one route for a given policy, never both:** a combined plugin, a single policy, or the
+builder's plugin. Every copy of a plugin runs its own hook, so a policy installed twice runs
+twice. Remove the one before you install the other:
 
-**Use one route for a given policy, never both.** Every copy of a plugin runs its own hook, so
-a policy installed from both places runs twice. To switch a policy from one route to the other,
-remove it from the first route before installing it from the second:
-`codex plugin remove <plugin-id>@chock`, and to drop the marketplace too,
-`codex plugin marketplace remove chock`. If you added it earlier by hand as `chock-codex`,
-delete the `[marketplaces.chock-codex]` table from `~/.codex/config.toml`.
+- From this marketplace to the builder: `codex plugin remove <plugin-id>@chock` (to drop the
+  marketplace too, `codex plugin marketplace remove chock`). If you added it earlier by hand
+  as `chock-codex`, delete the `[marketplaces.chock-codex]` table from `~/.codex/config.toml`.
+- From the builder back to this marketplace:
+  `codex plugin remove chock-guardrails@chock-local`, then delete the build folder that
+  `chock install` named.
 
 > **Is it a stranger's code?** Take care before you use this plugin on it. Code you don't know can hold text and files made to trick tools and AI agents, not only people. Chock's own checks read commands and files and are built not to run them, but they stop many dangerous actions, not all of them. A policy from somebody else can bring its own scripts, which run with your rights: read it before you add it.
 >
